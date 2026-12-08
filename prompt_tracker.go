@@ -121,6 +121,8 @@ func (c *Client) ArchivePromptTrackerPrompt(ctx context.Context, projectID strin
 }
 
 // ListPromptTrackerSchedules calls the project-scoped Prompt Tracker contract.
+//
+// Deprecated: Use Client.ListSchedules with Kind set to ScheduleKindAI.
 func (c *Client) ListPromptTrackerSchedules(ctx context.Context, projectID string, input *PaginationOptions, options ...RequestOption) (*ListResponse[PromptTrackerSchedule], error) {
 	path, err := promptTrackerResourcePath(projectID, "schedules", "", "")
 	if err != nil {
@@ -135,6 +137,8 @@ func (c *Client) ListPromptTrackerSchedules(ctx context.Context, projectID strin
 }
 
 // CreatePromptTrackerSchedule calls the project-scoped Prompt Tracker contract.
+//
+// Deprecated: Use Client.CreateSchedule with CreateAISchedule.
 func (c *Client) CreatePromptTrackerSchedule(ctx context.Context, projectID string, input PromptTrackerScheduleInput, options ...RequestOption) (*DataResponse[PromptTrackerSchedule], error) {
 	path, err := promptTrackerResourcePath(projectID, "schedules", "", "")
 	if err != nil {
@@ -152,6 +156,8 @@ func (c *Client) CreatePromptTrackerSchedule(ctx context.Context, projectID stri
 // PATCH is a partial update: only fields the caller sets reach the server, and
 // consent is sent at the top level because the API reads it from there to
 // approve a reviewed configuration.
+//
+// Deprecated: Use Client.UpdateSchedule with UpdateAISchedule.
 func (c *Client) UpdatePromptTrackerSchedule(ctx context.Context, projectID string, id string, input PromptTrackerSchedulePatch, options ...RequestOption) (*DataResponse[PromptTrackerSchedule], error) {
 	path, err := promptTrackerResourcePath(projectID, "schedules", id, "ais")
 	if err != nil {
@@ -166,6 +172,8 @@ func (c *Client) UpdatePromptTrackerSchedule(ctx context.Context, projectID stri
 }
 
 // ArchivePromptTrackerSchedule calls the project-scoped Prompt Tracker contract.
+//
+// Deprecated: Use Client.UpdateSchedule with ChangeScheduleState and ScheduleStateArchived.
 func (c *Client) ArchivePromptTrackerSchedule(ctx context.Context, projectID string, id string, options ...RequestOption) (*DataResponse[PromptTrackerSchedule], error) {
 	path, err := promptTrackerResourcePath(projectID, "schedules", id, "ais")
 	if err != nil {

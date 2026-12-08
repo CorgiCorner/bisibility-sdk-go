@@ -45,6 +45,11 @@ const (
 	PublicIDPrefixWebhook         PublicIDPrefix = "we"
 )
 
+const (
+	PublicIDPrefixDataSyncSchedule PublicIDPrefix = "dsy"
+	PublicIDPrefixRankSchedule     PublicIDPrefix = "sch"
+)
+
 var publicIDPrefixes = map[PublicIDPrefix]struct{}{
 	PublicIDPrefixLocalMonitor: {}, PublicIDPrefixLocalRun: {}, PublicIDPrefixLocalTarget: {},
 	PublicIDPrefixDevicePushToken: {},
@@ -58,6 +63,7 @@ var publicIDPrefixes = map[PublicIDPrefix]struct{}{
 	PublicIDPrefixSignal: {},
 	PublicIDPrefixSKW:    {}, PublicIDPrefixTag: {}, PublicIDPrefixUser: {},
 	PublicIDPrefixView: {}, PublicIDPrefixWebhook: {},
+	PublicIDPrefixDataSyncSchedule: {}, PublicIDPrefixRankSchedule: {},
 }
 
 var publicIDSuffixPattern = regexp.MustCompile(`^[a-z][a-z0-9]{23}$`)
@@ -296,7 +302,26 @@ func validateBodyReference(value reflect.Value, path string) error {
 func validateKnownBodyValue(value reflect.Value, path string) (bool, error) {
 	switch input := value.Interface().(type) {
 	case KeywordBulkInput:
-		return true, validateIDs(input.KeywordIDs, "body.keyword_ids", PublicIDPrefixKeyword)
+		if err := validateIDs(input.KeywordIDs, path+".keyword_ids", PublicIDPrefixKeyword); err != nil {
+			return true, err
+		}
+		return true, validateRankScheduleAssignment(input.ScheduleID.Value(), path+".schedule_id")
+	case PreviewUpdateSchedule:
+		if err := validateScheduleID(input.ScheduleID, path+".schedule_id"); err != nil {
+			return true, err
+		}
+		return true, validateBodyValue(reflect.ValueOf(input.Schedule), path+".schedule")
+	case PreviewSetKeywordSchedule:
+		if err := validateRankScheduleAssignment(input.ScheduleID, path+".schedule_id"); err != nil {
+			return true, err
+		}
+		return true, validateIDs(input.KeywordIDs, path+".keyword_ids", PublicIDPrefixKeyword)
+	case PreviewSetKeywordFrequency:
+		return true, validateIDs(input.KeywordIDs, path+".keyword_ids", PublicIDPrefixKeyword)
+	case RankScheduleTargetInput:
+		return true, validateIDs(input.KeywordIDs, path+".keyword_ids", PublicIDPrefixKeyword)
+	case ModelPlaygroundColumn:
+		return true, requirePublicID(input.ConnectionID, path+".connection_id", PublicIDPrefixConn)
 	case CreateAlertRuleInput:
 		if err := validateAlertRuleTargetIDs(input.TargetType, input.TargetIDs, "body.target_ids"); err != nil {
 			return true, err
@@ -350,10 +375,27 @@ func validateBodyStructField(value reflect.Value, field reflect.StructField, pat
 	if jsonName == "" || jsonName == "-" {
 		return validateBodyValue(value, path+"."+field.Name)
 	}
+	if jsonName == "schedule_id" {
+		switch id := value.Interface().(type) {
+		case NullableString:
+			return validateRankScheduleAssignment(id.Value(), path+".schedule_id")
+		case *NullableString:
+			if id != nil {
+				return validateRankScheduleAssignment(id.Value(), path+".schedule_id")
+			}
+		}
+	}
 	if prefix, ok := bodyIDFieldPrefixes[jsonName]; ok {
 		return validateBodyFieldIDs(value, path+"."+jsonName, prefix)
 	}
 	return validateBodyValue(value, path+"."+jsonName)
+}
+
+func validateRankScheduleAssignment(value *string, name string) error {
+	if value == nil {
+		return nil
+	}
+	return requirePublicID(*value, name, PublicIDPrefixRankSchedule)
 }
 
 var bodyIDFieldPrefixes = map[string]PublicIDPrefix{
@@ -379,6 +421,7 @@ var responsePublicIDFieldPrefixes = map[reflect.Type]map[string]PublicIDPrefix{
 	reflect.TypeOf(ProjectOverview{}):                  {"project_id": PublicIDPrefixProject},
 	reflect.TypeOf(APIKey{}):                           {"id": PublicIDPrefixKey},
 	reflect.TypeOf(Keyword{}):                          {"id": PublicIDPrefixKeyword, "project_id": PublicIDPrefixProject},
+	reflect.TypeOf(KeywordSchedule{}):                  {"schedule_id": PublicIDPrefixRankSchedule},
 	reflect.TypeOf(KeywordMatch{}):                     {"keyword_id": PublicIDPrefixKeyword},
 	reflect.TypeOf(KeywordBulkItemResult{}):            {"keyword_id": PublicIDPrefixKeyword},
 	reflect.TypeOf(RankCheck{}):                        {"id": PublicIDPrefixCheck, "keyword_id": PublicIDPrefixKeyword},

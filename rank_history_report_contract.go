@@ -31,6 +31,8 @@ type reportSchema struct {
 	MinItems   *int                    `json:"minItems"`
 	Maximum    *float64                `json:"maximum"`
 	Minimum    *float64                `json:"minimum"`
+
+	AdditionalProperties *reportSchema `json:"additionalProperties"`
 }
 
 // Validate the published required fields while allowing future additional fields.
@@ -101,7 +103,11 @@ func validReportValue(raw []byte, s reportSchema, defs map[string]reportSchema) 
 			}
 		}
 		for key, value := range fields {
-			if property, ok := s.Properties[key]; ok && !validReportValue(value, property, defs) {
+			property, ok := s.Properties[key]
+			if !ok && s.AdditionalProperties != nil {
+				property, ok = *s.AdditionalProperties, true
+			}
+			if ok && !validReportValue(value, property, defs) {
 				return false
 			}
 		}

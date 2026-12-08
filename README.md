@@ -477,6 +477,54 @@ settings, err := client.UpdatePageIndexingSettings(ctx, projectID, bisibility.Pa
 })
 ```
 
+## Project schedules
+
+The unified API manages rank, AI, Local monitor and data-sync schedules. Pass
+`ListSchedulesOptions` to filter by kind or state and reuse the returned
+`Meta.NextCursor` to fetch the next page. The default includes active and
+paused schedules.
+
+| Go method | Purpose |
+| --- | --- |
+| `ListSchedules` | List project schedules with cursor pagination. |
+| `GetSchedule` | Read a schedule by its `sch_`, `ais_`, `lmn_` or `dsy_` public ID. |
+| `PreviewSchedule` | Preview a create, update, keyword assignment or keyword creation draft. |
+| `CreateSchedule` | Create a rank or AI schedule. |
+| `UpdateSchedule` | Patch a rank or AI schedule, change rank membership, or change lifecycle state. |
+| `SetKeywordSchedule` | Assign keywords to a project rank schedule or to Manual. |
+
+When a preview requires review, show its cost and reasons before approval.
+After approval, send its `PreviewToken`, `ExpectedRevision` and `WindowStart`
+as a `ScheduleReviewSubmission` on the same write. Reads and previews
+have no paid execution. Previews omit the idempotency header.
+
+`SetKeywordSchedule` uses the existing keyword bulk endpoint. Select the project
+with `WithProjectID` or the `X-Bisibility-Project` request header. Pass a nil
+`ScheduleID` for Manual. Keyword create and patch inputs also accept a
+`ScheduleID` and review. Find a keyword's membership in
+`Keyword.Schedule.ScheduleID` and `Keyword.Schedule.ScheduleState` when present.
+Use the unified methods in place of the deprecated keyword cadence inputs,
+bulk `set_frequency` and Prompt Tracker schedule methods.
+
+## Model Playground
+
+| Go method | Purpose |
+| --- | --- |
+| `GetModelPlaygroundCatalog` | Read available model capabilities for a project-owned connection. |
+| `EstimateModelPlaygroundRun` | Get a free, advisory estimate. |
+| `PreviewModelPlaygroundRun` | Get a binding, expiring quote before paid execution. |
+| `CreateModelPlaygroundRun` | Submit an approved quote with explicit consent. |
+| `GetModelPlaygroundRun` | Read retained results and evidence by run UUID. |
+
+Estimate and preview accept `ModelPlaygroundPreviewInput` and omit the
+idempotency header. To create a run, send the quote ID and
+`ModelPlaygroundEstimateConsent` with a caller-chosen `WithIdempotencyKey`.
+The SDK sends the paid request once. If the result is uncertain, recover
+explicitly with the same body and key. If the server returns
+`ModelPlaygroundConfirmationRequired`, confirm with its nonce, content hash
+and attempt IDs and use a fresh key for that changed body. Check
+`ModelPlaygroundAdmission.Kind` for the admission outcome.
+
 ## Methods
 
 - Discovery: `GetHealth`, `GetLiveness`, `GetReadiness`, `GetOpenAPI`, `GetCapabilities`,
@@ -487,7 +535,8 @@ settings, err := client.UpdatePageIndexingSettings(ctx, projectID, bisibility.Pa
 - API keys: `ListAPIKeys`, `CreateAPIKey`, `RevokeAPIKey`
 - Keywords: `ListKeywords`, `KeywordsList`, `CreateKeywords`, `KeywordsCreate`,
   `AddKeywords`, `GetKeyword`, `UpdateKeyword`, `SetKeywordTargetURL`,
-  `DeleteKeyword`, `BulkUpdateKeywords`, `ResearchKeywords`, `GetKeywordMetrics`
+  `DeleteKeyword`, `BulkUpdateKeywords`, `SetKeywordSchedule`, `ResearchKeywords`, `GetKeywordMetrics`
+- Schedules and Model Playground methods are listed above.
 - Rank checks: `ListRankChecks`, `RankHistory`, `ExportRankHistory`,
   `IterateRankHistory`, `RunRankCheck`, `RunRankCheckAndWait`, `RunCheck`,
   `GetRankCheckResult`
@@ -644,6 +693,13 @@ consent, err = client.UpdateAnalyticsConsent(ctx, bisibility.UpdateAnalyticsCons
 ```
 
 ## Errors
+
+`APIError.Code()` returns the server's problem code. Use `errors.As` for
+`*ScheduleReviewRequiredError` (HTTP 428, `schedule_review_required`) or
+`*ScheduleConflictError` (HTTP 409, `schedule_review_stale`,
+`data_sync_connection_required` or `schedule_local_conflict`). Both wrap
+`*APIError` and retain its problem details. A 503 with
+`details.retryable: false` returns immediately.
 
 All SDK-defined errors implement `bisibility.BisibilityError`. Non-2xx API responses return
 `*bisibility.APIError`; the original RFC problem details body is available on `err.Problem`.

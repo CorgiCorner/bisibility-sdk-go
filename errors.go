@@ -1,6 +1,7 @@
 package bisibility
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -55,6 +56,59 @@ func (e *APIError) IsRateLimit() bool { return e.StatusCode == http.StatusTooMan
 
 // IsNotFound reports whether the API returned HTTP 404.
 func (e *APIError) IsNotFound() bool { return e.StatusCode == http.StatusNotFound }
+
+// Code returns the stable server problem code, or an empty string when absent.
+func (e *APIError) Code() string {
+	var code string
+	if e.Problem != nil {
+		_ = json.Unmarshal(e.Problem.Extensions["code"], &code)
+	}
+	return code
+}
+
+func (e *APIError) explicitlyNonRetryable() bool {
+	if e.Problem == nil {
+		return false
+	}
+	var details struct {
+		Retryable *bool `json:"retryable"`
+	}
+	err := json.Unmarshal(e.Problem.Extensions["details"], &details)
+	return err == nil && details.Retryable != nil && !*details.Retryable
+}
+
+// ScheduleReviewRequiredError reports a 428 schedule_review_required problem.
+type ScheduleReviewRequiredError struct{ *APIError }
+
+func (e *ScheduleReviewRequiredError) Unwrap() error { return e.APIError }
+
+// ScheduleConflictError reports a recognized 409 schedule problem.
+type ScheduleConflictError struct{ *APIError }
+
+func (e *ScheduleConflictError) Unwrap() error { return e.APIError }
+
+const (
+	ScheduleCodeReviewRequired             = "schedule_review_required"
+	ScheduleCodeReviewStale                = "schedule_review_stale"
+	ScheduleCodeDataSyncConnectionRequired = "data_sync_connection_required"
+	ScheduleCodeLocalConflict              = "schedule_local_conflict"
+)
+
+func scheduleAPIError(e *APIError) error {
+	code := e.Code()
+	switch e.StatusCode {
+	case http.StatusPreconditionRequired:
+		if code == ScheduleCodeReviewRequired {
+			return &ScheduleReviewRequiredError{e}
+		}
+	case http.StatusConflict:
+		switch code {
+		case ScheduleCodeReviewStale, ScheduleCodeDataSyncConnectionRequired, ScheduleCodeLocalConflict:
+			return &ScheduleConflictError{e}
+		}
+	}
+	return e
+}
 
 // RetryAfter parses Retry-After as delta seconds or an HTTP date, capped at 60 seconds.
 func (e *APIError) RetryAfter() (time.Duration, bool) {

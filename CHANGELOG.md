@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.21.0 - 2026-12-08
+
+- Add unified project schedules, reviewed schedule changes, and keyword schedule assignment. Deprecate legacy keyword cadence and Prompt Tracker schedule methods.
+- Add Model Playground catalogs, estimates, quotes, explicit one-attempt paid submissions, and retained results.
+- Expose schedule review and conflict errors, and honor explicitly non-retryable 503 responses.
+
 ## 0.20.0 - 2026-11-11
 
 - Add AI Overview filters and report views to saved-view definitions, and support PageSpeed provider operations.

@@ -11,6 +11,19 @@ import (
 const skipCoverageOperation = ""
 
 var clientMethodOperationIDs = map[string]string{
+	"CreateModelPlaygroundRun":   "createModelPlaygroundRun",
+	"EstimateModelPlaygroundRun": "estimateModelPlaygroundRun",
+	"GetModelPlaygroundCatalog":  "getModelPlaygroundCatalog",
+	"GetModelPlaygroundRun":      "getModelPlaygroundRun",
+	"PreviewModelPlaygroundRun":  "previewModelPlaygroundRun",
+
+	"CreateSchedule":     "createSchedule",
+	"GetSchedule":        "getSchedule",
+	"ListSchedules":      "listSchedules",
+	"PreviewSchedule":    "previewSchedule",
+	"SetKeywordSchedule": "bulkUpdateKeywords",
+	"UpdateSchedule":     "updateSchedule",
+
 	"GetDomainVerification":      "getDomainVerification",
 	"IssueDomainVerification":    "issueDomainVerification",
 	"CheckDomainVerification":    "checkDomainVerification",

@@ -38,10 +38,12 @@ const (
 type KeywordBulkOperation string
 
 const (
-	KeywordBulkOperationAddTags      KeywordBulkOperation = "add_tags"
-	KeywordBulkOperationDelete       KeywordBulkOperation = "delete"
-	KeywordBulkOperationRemoveTags   KeywordBulkOperation = "remove_tags"
+	KeywordBulkOperationAddTags    KeywordBulkOperation = "add_tags"
+	KeywordBulkOperationDelete     KeywordBulkOperation = "delete"
+	KeywordBulkOperationRemoveTags KeywordBulkOperation = "remove_tags"
+	// Deprecated: Use KeywordBulkOperationSetSchedule or Client.SetKeywordSchedule.
 	KeywordBulkOperationSetFrequency KeywordBulkOperation = "set_frequency"
+	KeywordBulkOperationSetSchedule  KeywordBulkOperation = "set_schedule"
 	KeywordBulkOperationSetTargetURL KeywordBulkOperation = "set_target_url"
 )
 
@@ -267,6 +269,10 @@ type KeywordSchedule struct {
 	LastCheckedAt  *time.Time         `json:"last_checked_at"`
 	NextCheckAt    *time.Time         `json:"next_check_at"`
 	Timezone       string             `json:"timezone"`
+	ScheduleID     *string            `json:"schedule_id,omitempty"`
+	ScheduleState  *ScheduleState     `json:"schedule_state,omitempty"`
+	// Deprecated: Use ScheduleID and ScheduleState to read membership.
+	Source string `json:"source,omitempty"`
 }
 
 // ObservationCompleteness distinguishes scanned absence from unknown or truncated evidence.
@@ -325,7 +331,9 @@ type Keyword struct {
 	UpdatedAt             time.Time                     `json:"updated_at"`
 }
 
-// KeywordScheduleInput is the camelCase schedule shape accepted by write endpoints.
+// KeywordScheduleInput is the legacy schedule shape accepted by write endpoints.
+//
+// Deprecated: Assign a project rank schedule by ID.
 type KeywordScheduleInput struct {
 	CronExpression *string            `json:"cronExpression"`
 	Frequency      RankCheckFrequency `json:"frequency"`
@@ -336,22 +344,30 @@ type KeywordScheduleInput struct {
 // CreateKeywordInput is one keyword item accepted by CreateKeywords and AddKeywords.
 // LocationKey accepts canonical country, region, or city keys, optionally qualified with @language.
 type CreateKeywordInput struct {
-	Keyword     string                `json:"keyword"`
-	City        string                `json:"city,omitempty"`
-	Country     string                `json:"country,omitempty"`
-	Location    string                `json:"location,omitempty"`
-	LocationKey string                `json:"location_key,omitempty"`
-	Device      Device                `json:"device,omitempty"`
-	Intent      *string               `json:"intent,omitempty"`
-	Topic       *string               `json:"topic,omitempty"`
-	Schedule    *KeywordScheduleInput `json:"schedule,omitempty"`
-	Tags        []string              `json:"tags,omitempty"`
-	TargetURL   *string               `json:"target_url,omitempty"`
+	Keyword     string  `json:"keyword"`
+	City        string  `json:"city,omitempty"`
+	Country     string  `json:"country,omitempty"`
+	Location    string  `json:"location,omitempty"`
+	LocationKey string  `json:"location_key,omitempty"`
+	Device      Device  `json:"device,omitempty"`
+	Intent      *string `json:"intent,omitempty"`
+	Topic       *string `json:"topic,omitempty"`
+	// Deprecated: Use ScheduleID to select a project rank schedule.
+	Schedule *KeywordScheduleInput `json:"schedule,omitempty"`
+	// Deprecated: Use ScheduleID to select a project rank schedule.
+	Frequency RankCheckFrequency `json:"frequency,omitempty"`
+	// A nil pointer omits schedule_id. A pointer to NullString() selects Manual.
+	ScheduleID *NullableString `json:"schedule_id,omitempty"`
+	Tags       []string        `json:"tags,omitempty"`
+	TargetURL  *string         `json:"target_url,omitempty"`
 }
 
 // CreateKeywordsInput wraps one or more keyword creation items.
 type CreateKeywordsInput struct {
 	Keywords []CreateKeywordInput `json:"keywords"`
+	// ScheduleID sets the default for keywords in this request.
+	ScheduleID *NullableString           `json:"schedule_id,omitempty"`
+	Review     *ScheduleReviewSubmission `json:"review,omitempty"`
 }
 
 // CreateKeywordResult describes one create result.
@@ -473,20 +489,24 @@ func (n *NullableString) UnmarshalJSON(data []byte) error {
 }
 
 // UpdateKeywordInput updates keyword metadata. Use StringValue or NullString
-// for TargetURL, Intent, and Topic; passing NullString clears the field.
+// for TargetURL, Intent, Topic and ScheduleID. NullString clears the field.
 type UpdateKeywordInput struct {
-	City        *string
-	Country     *string
-	Device      *Device
+	City    *string
+	Country *string
+	Device  *Device
+	// Deprecated: Use ScheduleID or Client.SetKeywordSchedule.
 	Frequency   *RankCheckFrequency
 	Intent      NullableString
 	Keyword     *string
 	Location    *string
 	LocationKey *string
-	Schedule    *KeywordScheduleInput
-	Tags        []string
-	TargetURL   NullableString
-	Topic       NullableString
+	// Deprecated: Use ScheduleID or Client.SetKeywordSchedule.
+	Schedule   *KeywordScheduleInput
+	ScheduleID NullableString `json:"schedule_id,omitempty"`
+	Review     *ScheduleReviewSubmission
+	Tags       []string
+	TargetURL  NullableString
+	Topic      NullableString
 }
 
 // MarshalJSON includes only explicitly set update fields.
@@ -519,6 +539,12 @@ func (in UpdateKeywordInput) MarshalJSON() ([]byte, error) {
 	if in.Schedule != nil {
 		body["schedule"] = in.Schedule
 	}
+	if in.ScheduleID.IsSet() {
+		body["schedule_id"] = in.ScheduleID.Value()
+	}
+	if in.Review != nil {
+		body["review"] = in.Review
+	}
 	if in.Tags != nil {
 		body["tags"] = in.Tags
 	}
@@ -537,8 +563,12 @@ type KeywordBulkInput struct {
 	KeywordIDs []string
 	Operation  KeywordBulkOperation
 	Tags       []string
-	Frequency  *RankCheckFrequency
+	// Deprecated: Use ScheduleID with KeywordBulkOperationSetSchedule.
+	Frequency *RankCheckFrequency
+	// Deprecated: Use ScheduleID with KeywordBulkOperationSetSchedule.
 	Schedule   *KeywordScheduleInput
+	ScheduleID NullableString
+	Review     *ScheduleReviewSubmission
 	TargetURL  NullableString
 }
 
@@ -556,6 +586,12 @@ func (in KeywordBulkInput) MarshalJSON() ([]byte, error) {
 	}
 	if in.Schedule != nil {
 		body["schedule"] = in.Schedule
+	}
+	if in.ScheduleID.IsSet() {
+		body["schedule_id"] = in.ScheduleID.Value()
+	}
+	if in.Review != nil {
+		body["review"] = in.Review
 	}
 	if in.TargetURL.IsSet() {
 		body["target_url"] = in.TargetURL.Value()

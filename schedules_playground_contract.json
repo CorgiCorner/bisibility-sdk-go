@@ -1,0 +1,2110 @@
+{
+  "ModelPlaygroundAdmission": {
+    "oneOf": [
+      {
+        "properties": {
+          "attempts": {
+            "items": {
+              "properties": {
+                "column_id": {
+                  "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "column_id",
+                "state"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "column_attempts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "earlier_attempt_unconfirmed": {
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "admitted",
+            "type": "string"
+          },
+          "quote_id": {
+            "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "replacement_refusal": {
+            "properties": {
+              "quote_invalidated": {
+                "const": true,
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "quote_invalidated"
+            ],
+            "type": "object"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "run_id": {
+            "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "quote_id",
+          "run_id",
+          "column_attempts",
+          "attempts",
+          "replayed",
+          "earlier_attempt_unconfirmed"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "attempt_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "content_hash": {
+            "type": "string"
+          },
+          "earlier_attempt_unconfirmed": {
+            "const": true,
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "confirmation_required",
+            "type": "string"
+          },
+          "nonce": {
+            "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "nonce",
+          "content_hash",
+          "attempt_ids",
+          "earlier_attempt_unconfirmed"
+        ],
+        "type": "object"
+      },
+      {
+        "properties": {
+          "kind": {
+            "const": "not_dispatched",
+            "type": "string"
+          },
+          "quote_invalidated": {
+            "const": true,
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason",
+          "quote_invalidated"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "ModelPlaygroundAdmissionResponse": {
+    "properties": {
+      "data": {
+        "$ref": "ModelPlaygroundAdmission"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundCatalog": {
+    "properties": {
+      "capability_version": {
+        "type": "string"
+      },
+      "expires_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "fetched_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "models": {
+        "items": {
+          "properties": {
+            "availability": {
+              "type": "string"
+            },
+            "capability_version": {
+              "type": "string"
+            },
+            "max_output_tokens": {
+              "type": "integer"
+            },
+            "model_id": {
+              "type": "string"
+            },
+            "protocol": {
+              "type": "string"
+            },
+            "provider_id": {
+              "type": "string"
+            },
+            "search": {
+              "items": {
+                "properties": {
+                  "country_hint": {
+                    "type": "boolean"
+                  },
+                  "evidence": {
+                    "properties": {
+                      "documentation_url": {
+                        "type": "string"
+                      },
+                      "fixture_revision": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "reviewed_at": {
+                        "format": "date-time",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "documentation_url",
+                      "reviewed_at",
+                      "fixture_revision"
+                    ],
+                    "type": "object"
+                  },
+                  "max_calls": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "country_hint",
+                  "max_calls",
+                  "evidence"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "source_kind": {
+              "const": "raw_model",
+              "type": "string"
+            },
+            "temperature": {
+              "type": "boolean"
+            },
+            "text": {
+              "properties": {
+                "documentation_url": {
+                  "type": "string"
+                },
+                "fixture_revision": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewed_at": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "documentation_url",
+                "reviewed_at",
+                "fixture_revision"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "provider_id",
+            "model_id",
+            "source_kind",
+            "protocol",
+            "capability_version",
+            "availability",
+            "text",
+            "max_output_tokens",
+            "temperature",
+            "search"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "provider_id": {
+        "type": "string"
+      },
+      "recognition": {
+        "properties": {
+          "recognition": {
+            "type": "string"
+          },
+          "skipped_entries": {
+            "type": "integer"
+          },
+          "traversal": {
+            "const": "complete",
+            "type": "string"
+          }
+        },
+        "required": [
+          "traversal",
+          "recognition",
+          "skipped_entries"
+        ],
+        "type": "object"
+      },
+      "version": {
+        "const": 1,
+        "type": "number"
+      },
+      "workspace_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "version",
+      "provider_id",
+      "fetched_at",
+      "expires_at",
+      "capability_version",
+      "models"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundCatalogResponse": {
+    "properties": {
+      "data": {
+        "$ref": "ModelPlaygroundCatalog"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundEstimate": {
+    "properties": {
+      "budget_available": {
+        "type": "boolean"
+      },
+      "estimated_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "forecasts": {
+        "items": {
+          "properties": {
+            "column_id": {
+              "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "money": {
+              "oneOf": [
+                {
+                  "properties": {
+                    "amount": {
+                      "type": "string"
+                    },
+                    "basis": {
+                      "const": "rate_card",
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "const": "estimated",
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate_card_version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency",
+                    "certainty",
+                    "basis",
+                    "rate_card_version"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "properties": {
+                    "amount": {
+                      "type": "null"
+                    },
+                    "basis": {
+                      "const": "unknown",
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "const": "unknown",
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate_card_version": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency",
+                    "certainty",
+                    "basis",
+                    "rate_card_version"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "column_id",
+            "money",
+            "complete"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "version": {
+        "const": 1,
+        "type": "number"
+      }
+    },
+    "required": [
+      "version",
+      "estimated_at",
+      "budget_available",
+      "forecasts"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundEstimateResponse": {
+    "properties": {
+      "data": {
+        "$ref": "ModelPlaygroundEstimate"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundPreview": {
+    "properties": {
+      "expires_at": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "forecasts": {
+        "items": {
+          "properties": {
+            "column_id": {
+              "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "money": {
+              "oneOf": [
+                {
+                  "properties": {
+                    "amount": {
+                      "type": "string"
+                    },
+                    "basis": {
+                      "const": "rate_card",
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "const": "estimated",
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate_card_version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency",
+                    "certainty",
+                    "basis",
+                    "rate_card_version"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "properties": {
+                    "amount": {
+                      "type": "null"
+                    },
+                    "basis": {
+                      "const": "unknown",
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "const": "unknown",
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "rate_card_version": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency",
+                    "certainty",
+                    "basis",
+                    "rate_card_version"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "column_id",
+            "money",
+            "complete"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "quote_id": {
+        "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1,
+        "type": "number"
+      }
+    },
+    "required": [
+      "version",
+      "quote_id",
+      "expires_at",
+      "forecasts"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundPreviewResponse": {
+    "properties": {
+      "data": {
+        "$ref": "ModelPlaygroundPreview"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundRun": {
+    "properties": {
+      "columns": {
+        "items": {
+          "properties": {
+            "attempt_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "attempt_state": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "column": {
+              "properties": {
+                "column_id": {
+                  "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "connection_id": {
+                  "type": "string"
+                },
+                "model_id": {
+                  "type": "string"
+                },
+                "payment": {
+                  "properties": {
+                    "funding_source": {
+                      "type": "string"
+                    },
+                    "option_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "option_id",
+                    "funding_source"
+                  ],
+                  "type": "object"
+                },
+                "provider_id": {
+                  "type": "string"
+                },
+                "settings": {
+                  "properties": {
+                    "allowed_providers": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "max_output_tokens": {
+                      "type": "integer"
+                    },
+                    "search": {
+                      "properties": {
+                        "country_code": {
+                          "type": "string"
+                        },
+                        "max_calls": {
+                          "type": "integer"
+                        },
+                        "mode": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ],
+                      "type": "object"
+                    },
+                    "temperature": {
+                      "type": "number"
+                    },
+                    "workspace_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "max_output_tokens",
+                    "search"
+                  ],
+                  "type": "object"
+                },
+                "source_kind": {
+                  "const": "raw_model",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "column_id",
+                "provider_id",
+                "connection_id",
+                "source_kind",
+                "model_id",
+                "settings",
+                "payment"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "actual_model_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "actual_provider_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "answer": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "citation_totals": {
+                      "properties": {
+                        "omitted": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "omitted"
+                      ],
+                      "type": "object"
+                    },
+                    "citations": {
+                      "items": {
+                        "properties": {
+                          "end": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "occurrence_id": {
+                            "type": "string"
+                          },
+                          "source_id": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "title": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "occurrence_id",
+                          "source_id",
+                          "url",
+                          "title",
+                          "start",
+                          "end"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "column": {
+                      "properties": {
+                        "column_id": {
+                          "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "connection_id": {
+                          "type": "string"
+                        },
+                        "model_id": {
+                          "type": "string"
+                        },
+                        "payment": {
+                          "properties": {
+                            "funding_source": {
+                              "type": "string"
+                            },
+                            "option_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "option_id",
+                            "funding_source"
+                          ],
+                          "type": "object"
+                        },
+                        "provider_id": {
+                          "type": "string"
+                        },
+                        "settings": {
+                          "properties": {
+                            "allowed_providers": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "max_output_tokens": {
+                              "type": "integer"
+                            },
+                            "search": {
+                              "properties": {
+                                "country_code": {
+                                  "type": "string"
+                                },
+                                "max_calls": {
+                                  "type": "integer"
+                                },
+                                "mode": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "mode"
+                              ],
+                              "type": "object"
+                            },
+                            "temperature": {
+                              "type": "number"
+                            },
+                            "workspace_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "max_output_tokens",
+                            "search"
+                          ],
+                          "type": "object"
+                        },
+                        "source_kind": {
+                          "const": "raw_model",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "column_id",
+                        "provider_id",
+                        "connection_id",
+                        "source_kind",
+                        "model_id",
+                        "settings",
+                        "payment"
+                      ],
+                      "type": "object"
+                    },
+                    "consulted_sources": {
+                      "properties": {
+                        "omitted": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sources": {
+                          "items": {
+                            "properties": {
+                              "source_id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "source_id",
+                              "url",
+                              "title"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "omitted",
+                        "sources",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "cost_evidence": {
+                      "properties": {
+                        "local_estimate": {
+                          "anyOf": [
+                            {
+                              "properties": {
+                                "amount": {
+                                  "type": "string"
+                                },
+                                "basis": {
+                                  "const": "rate_card",
+                                  "type": "string"
+                                },
+                                "certainty": {
+                                  "const": "estimated",
+                                  "type": "string"
+                                },
+                                "currency": {
+                                  "type": "string"
+                                },
+                                "rate_card_version": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "amount",
+                                "currency",
+                                "certainty",
+                                "basis",
+                                "rate_card_version"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "provider_reported": {
+                          "anyOf": [
+                            {
+                              "properties": {
+                                "money": {
+                                  "properties": {
+                                    "amount": {
+                                      "type": "string"
+                                    },
+                                    "basis": {
+                                      "type": "string"
+                                    },
+                                    "certainty": {
+                                      "const": "reported",
+                                      "type": "string"
+                                    },
+                                    "currency": {
+                                      "type": "string"
+                                    },
+                                    "rate_card_version": {
+                                      "type": "null"
+                                    }
+                                  },
+                                  "required": [
+                                    "amount",
+                                    "currency",
+                                    "certainty",
+                                    "basis",
+                                    "rate_card_version"
+                                  ],
+                                  "type": "object"
+                                },
+                                "scope": {
+                                  "properties": {
+                                    "excludes": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "includes": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "kind": {
+                                      "type": "string"
+                                    },
+                                    "unknown": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "includes",
+                                    "excludes",
+                                    "unknown"
+                                  ],
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "money",
+                                "scope"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "upstream_inference": {
+                          "anyOf": [
+                            {
+                              "properties": {
+                                "input": {
+                                  "anyOf": [
+                                    {
+                                      "properties": {
+                                        "amount": {
+                                          "type": "string"
+                                        },
+                                        "basis": {
+                                          "type": "string"
+                                        },
+                                        "certainty": {
+                                          "const": "reported",
+                                          "type": "string"
+                                        },
+                                        "currency": {
+                                          "type": "string"
+                                        },
+                                        "rate_card_version": {
+                                          "type": "null"
+                                        }
+                                      },
+                                      "required": [
+                                        "amount",
+                                        "currency",
+                                        "certainty",
+                                        "basis",
+                                        "rate_card_version"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "output": {
+                                  "anyOf": [
+                                    {
+                                      "properties": {
+                                        "amount": {
+                                          "type": "string"
+                                        },
+                                        "basis": {
+                                          "type": "string"
+                                        },
+                                        "certainty": {
+                                          "const": "reported",
+                                          "type": "string"
+                                        },
+                                        "currency": {
+                                          "type": "string"
+                                        },
+                                        "rate_card_version": {
+                                          "type": "null"
+                                        }
+                                      },
+                                      "required": [
+                                        "amount",
+                                        "currency",
+                                        "certainty",
+                                        "basis",
+                                        "rate_card_version"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "total": {
+                                  "anyOf": [
+                                    {
+                                      "properties": {
+                                        "amount": {
+                                          "type": "string"
+                                        },
+                                        "basis": {
+                                          "type": "string"
+                                        },
+                                        "certainty": {
+                                          "const": "reported",
+                                          "type": "string"
+                                        },
+                                        "currency": {
+                                          "type": "string"
+                                        },
+                                        "rate_card_version": {
+                                          "type": "null"
+                                        }
+                                      },
+                                      "required": [
+                                        "amount",
+                                        "currency",
+                                        "certainty",
+                                        "basis",
+                                        "rate_card_version"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "total",
+                                "input",
+                                "output"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "upstream_inference_discard_reason": {
+                          "anyOf": [
+                            {
+                              "const": "inconsistent",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "provider_reported",
+                        "upstream_inference",
+                        "local_estimate"
+                      ],
+                      "type": "object"
+                    },
+                    "duration_ms": {
+                      "type": "integer"
+                    },
+                    "failure": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "finished_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "payment_receipt": {
+                      "anyOf": [
+                        {
+                          "properties": {
+                            "action_id": {
+                              "type": "string"
+                            },
+                            "charge": {
+                              "properties": {
+                                "certainty": {
+                                  "type": "string"
+                                },
+                                "unit": {
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "const": "currency",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "code"
+                                  ],
+                                  "type": "object"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "unit",
+                                "certainty"
+                              ],
+                              "type": "object"
+                            },
+                            "cost_evidence": {
+                              "const": "mismatch",
+                              "type": "string"
+                            },
+                            "option": {
+                              "properties": {
+                                "connection_id": {
+                                  "pattern": "^conn_[a-z][a-z0-9]{23}$",
+                                  "type": "string"
+                                },
+                                "funding_source": {
+                                  "const": "byok",
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "payable_unit": {
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "const": "currency",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "code"
+                                  ],
+                                  "type": "object"
+                                },
+                                "provider_id": {
+                                  "type": "string"
+                                },
+                                "provider_label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "connection_id",
+                                "provider_id",
+                                "provider_label",
+                                "funding_source",
+                                "payable_unit"
+                              ],
+                              "type": "object"
+                            },
+                            "provider_cost": {
+                              "properties": {
+                                "certainty": {
+                                  "type": "string"
+                                },
+                                "unit": {
+                                  "properties": {
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "const": "currency",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "code"
+                                  ],
+                                  "type": "object"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "unit",
+                                "certainty"
+                              ],
+                              "type": "object"
+                            },
+                            "quote_id": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "state": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "action_id",
+                            "quote_id",
+                            "option",
+                            "state",
+                            "charge",
+                            "provider_cost"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "provider_cost": {
+                      "oneOf": [
+                        {
+                          "properties": {
+                            "amount": {
+                              "type": "string"
+                            },
+                            "basis": {
+                              "type": "string"
+                            },
+                            "certainty": {
+                              "const": "reported",
+                              "type": "string"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "rate_card_version": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "currency",
+                            "certainty",
+                            "basis",
+                            "rate_card_version"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "properties": {
+                            "amount": {
+                              "type": "null"
+                            },
+                            "basis": {
+                              "const": "unknown",
+                              "type": "string"
+                            },
+                            "certainty": {
+                              "const": "unknown",
+                              "type": "string"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "rate_card_version": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "currency",
+                            "certainty",
+                            "basis",
+                            "rate_card_version"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "provider_request_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "raw_evidence_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "resolved_workspace_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "routing_attempt_credentials": {
+                      "properties": {
+                        "attempts": {
+                          "items": {
+                            "properties": {
+                              "credential_source": {
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "outcome",
+                              "credential_source"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "completeness": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "const": 1,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "completeness",
+                        "attempts"
+                      ],
+                      "type": "object"
+                    },
+                    "routing_violation": {
+                      "anyOf": [
+                        {
+                          "const": "provider_outside_allowed_set",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "started_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "truncation": {
+                      "properties": {
+                        "application": {
+                          "type": "boolean"
+                        },
+                        "citations": {
+                          "type": "boolean"
+                        },
+                        "metadata": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "provider",
+                        "application",
+                        "citations"
+                      ],
+                      "type": "object"
+                    },
+                    "usage": {
+                      "properties": {
+                        "cache_read_input_tokens": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cache_write_input_tokens": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "cache_writes": {
+                          "items": {
+                            "properties": {
+                              "tokens": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "ttl_seconds": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "ttl_seconds",
+                              "tokens"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "completeness": {
+                          "type": "string"
+                        },
+                        "input_cache_accounting": {
+                          "type": "string"
+                        },
+                        "input_tokens": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "output_tokens": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reasoning_tokens": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "search_calls": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "search_content_tokens": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "completeness",
+                        "input_tokens",
+                        "output_tokens",
+                        "reasoning_tokens",
+                        "cache_read_input_tokens",
+                        "cache_write_input_tokens",
+                        "input_cache_accounting",
+                        "cache_writes",
+                        "search_calls",
+                        "search_content_tokens"
+                      ],
+                      "type": "object"
+                    },
+                    "version": {
+                      "const": 1,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "column",
+                    "actual_provider_id",
+                    "actual_model_id",
+                    "provider_request_id",
+                    "state",
+                    "failure",
+                    "started_at",
+                    "finished_at",
+                    "duration_ms",
+                    "answer",
+                    "truncation",
+                    "citations",
+                    "usage",
+                    "provider_cost",
+                    "payment_receipt",
+                    "raw_evidence_id"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "result_issue": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "column",
+            "state",
+            "attempt_id",
+            "attempt_state",
+            "result",
+            "result_issue"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "project_id": {
+        "pattern": "^prj_[a-z][a-z0-9]{23}$",
+        "type": "string"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "report_id": {
+        "anyOf": [
+          {
+            "pattern": "^agr_[a-z][a-z0-9]{23}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "response_language": {
+        "type": "string"
+      },
+      "run_id": {
+        "pattern": "(?i)^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      },
+      "version": {
+        "const": 1,
+        "type": "number"
+      }
+    },
+    "required": [
+      "version",
+      "run_id",
+      "project_id",
+      "report_id",
+      "prompt",
+      "response_language",
+      "columns"
+    ],
+    "type": "object"
+  },
+  "ModelPlaygroundRunResponse": {
+    "properties": {
+      "data": {
+        "$ref": "ModelPlaygroundRun"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "type": "object"
+  },
+  "Schedule": {
+    "properties": {
+      "actions": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "cadence": {
+        "properties": {
+          "cron_expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "jitter_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_of_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "frequency",
+          "cron_expression",
+          "time_of_day",
+          "timezone",
+          "jitter_minutes"
+        ],
+        "type": "object"
+      },
+      "group": {
+        "type": "string"
+      },
+      "id": {
+        "oneOf": [
+          {
+            "pattern": "^sch_[a-z][a-z0-9]{23}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^ais_[a-z][a-z0-9]{23}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^lmn_[a-z][a-z0-9]{23}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^dsy_[a-z][a-z0-9]{23}$",
+            "type": "string"
+          }
+        ]
+      },
+      "kind": {
+        "type": "string"
+      },
+      "last_run_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "last_run_status": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "limits": {
+        "type": "object"
+      },
+      "monthly_cost_estimate_cents": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "type": "string"
+      },
+      "next_run_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "settings": {
+        "type": "object"
+      },
+      "state": {
+        "type": "string"
+      },
+      "state_reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "target": {
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "target_summary": {
+        "properties": {
+          "keywords": {
+            "type": "integer"
+          },
+          "monitors": {
+            "type": "integer"
+          },
+          "prompts": {
+            "type": "integer"
+          },
+          "targets": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "group",
+      "actions",
+      "name",
+      "state",
+      "state_reason",
+      "last_run_at",
+      "last_run_status",
+      "cadence",
+      "target",
+      "settings",
+      "limits",
+      "next_run_at",
+      "monthly_cost_estimate_cents",
+      "target_summary"
+    ],
+    "type": "object"
+  },
+  "ScheduleChangePreview": {
+    "properties": {
+      "capacity": {
+        "anyOf": [
+          {
+            "properties": {
+              "dimensions": {
+                "type": "object"
+              },
+              "exceeded": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "exceeded",
+              "dimensions"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cost_after_cents": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cost_before_cents": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expected_revision": {
+        "type": "string"
+      },
+      "preview_token": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requires_review": {
+        "type": "boolean"
+      },
+      "review_reasons": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "window_start": {
+        "format": "date-time",
+        "type": "string"
+      }
+    },
+    "required": [
+      "cost_before_cents",
+      "cost_after_cents",
+      "requires_review",
+      "review_reasons",
+      "capacity",
+      "expected_revision",
+      "preview_token",
+      "window_start"
+    ],
+    "type": "object"
+  },
+  "SchedulePage": {
+    "properties": {
+      "data": {
+        "items": {
+          "$ref": "Schedule"
+        },
+        "type": "array"
+      },
+      "meta": {
+        "properties": {
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "next_cursor"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ],
+    "type": "object"
+  }
+}

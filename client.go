@@ -25,7 +25,7 @@ const (
 )
 
 // Version is the SDK version reported in the User-Agent header.
-const Version = "0.20.0"
+const Version = "0.21.0"
 
 const userAgent = "bisibility-sdk-go/" + Version
 
@@ -180,6 +180,9 @@ type requestConfig struct {
 	idempotencyKey      string
 	omitIdempotencyKey  bool
 	migrationToken      string
+	// singleAttempt suppresses retries and redirects for explicitly paid submissions.
+	singleAttempt    bool
+	responseContract string
 	// nonIdempotent flips a GET from HTTP-idempotent to POST-style for retry
 	// purposes: the request has a potentially paid side effect that the
 	// server does not deduplicate, so a lost response must not trigger an
@@ -638,12 +641,12 @@ func requestJSONWithValidation[T any](c *Client, ctx context.Context, method, pa
 	if err != nil {
 		return nil, err
 	}
-	if len(body) == 0 {
+	if len(body) == 0 && config.responseContract == "" {
 		return nil, nil
 	}
 
 	var out T
-	if err := json.Unmarshal(body, &out); err != nil {
+	if err := decodeResponse(body, config.responseContract, &out); err != nil {
 		return nil, &ResponseError{
 			Body:       string(body),
 			Cause:      err,
@@ -738,8 +741,16 @@ func (c *Client) executeRequestAttempt(ctx context.Context, method, path string,
 		return requestAttemptResult{err: err}
 	}
 
-	retryable := isIdempotentRequest(req, config)
-	resp, err := c.httpClient.Do(req)
+	retryable := !config.singleAttempt && isIdempotentRequest(req, config)
+	httpClient := c.httpClient
+	if config.singleAttempt {
+		// Disable replay by the standard transport and by redirect handling.
+		req.GetBody = nil
+		oneShot := *httpClient
+		oneShot.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+		httpClient = &oneShot
+	}
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		result := requestAttemptResult{
 			err:        &NetworkError{Cause: err, Method: method, URL: requestURL},
@@ -803,6 +814,9 @@ func (c *Client) retryAPIResponseFailure(retryable bool, attempt int, apiErr *AP
 		return result
 	}
 	if !isRetryableResponseStatus(apiErr.StatusCode) {
+		return result
+	}
+	if apiErr.StatusCode == http.StatusServiceUnavailable && apiErr.explicitlyNonRetryable() {
 		return result
 	}
 	result.retry = true
@@ -971,7 +985,7 @@ func apiErrorFromResponse(resp *http.Response, method, requestURL string, body [
 		}
 	}
 
-	return apiErr
+	return scheduleAPIError(apiErr)
 }
 
 // isProblemDetailsJSON accepts either a string type, or a string title plus a

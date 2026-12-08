@@ -24,8 +24,8 @@ func strictID(prefix PublicIDPrefix) string {
 
 func TestPublicIDPrefixRegistry(t *testing.T) {
 	want := []string{
-		"agr", "al", "alr", "audit", "check", "cmp", "conn", "dpt", "dwh", "ferry", "imp", "inv", "key", "kw",
-		"lmn", "lmr", "lmt", "mbr", "ntf", "pat", "prj", "rcr", "sid", "sig", "svkw", "tag", "usr", "viw", "we",
+		"agr", "al", "alr", "audit", "check", "cmp", "conn", "dpt", "dsy", "dwh", "ferry", "imp", "inv", "key", "kw",
+		"lmn", "lmr", "lmt", "mbr", "ntf", "pat", "prj", "rcr", "sch", "sid", "sig", "svkw", "tag", "usr", "viw", "we",
 	}
 	got := make([]string, 0, len(publicIDPrefixes))
 	for prefix := range publicIDPrefixes {
@@ -353,6 +353,7 @@ func TestPublicIDResponseSchemas(t *testing.T) {
 		reflect.TypeOf(ProjectOverview{}):                  {"project_id": PublicIDPrefixProject},
 		reflect.TypeOf(APIKey{}):                           {"id": PublicIDPrefixKey},
 		reflect.TypeOf(Keyword{}):                          {"id": PublicIDPrefixKeyword, "project_id": PublicIDPrefixProject},
+		reflect.TypeOf(KeywordSchedule{}):                  {"schedule_id": PublicIDPrefixRankSchedule},
 		reflect.TypeOf(KeywordMatch{}):                     {"keyword_id": PublicIDPrefixKeyword},
 		reflect.TypeOf(KeywordBulkItemResult{}):            {"keyword_id": PublicIDPrefixKeyword},
 		reflect.TypeOf(RankCheck{}):                        {"id": PublicIDPrefixCheck, "keyword_id": PublicIDPrefixKeyword},
