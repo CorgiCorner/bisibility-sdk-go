@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // PublicIDPrefix identifies the public resource namespace encoded in an ID.
@@ -110,6 +111,15 @@ func requirePublicID(value, name string, prefix PublicIDPrefix) error {
 	return nil
 }
 
+// requireOpaqueID checks an ID that only the server can interpret. A dot segment would change
+// the request path.
+func requireOpaqueID(value, name string) error {
+	if value == "" || value == "." || value == ".." || utf8.RuneCountInString(value) > 64 {
+		return &ConfigurationError{Message: fmt.Sprintf("%s must be an ID of 1 to 64 characters returned by the API.", name)}
+	}
+	return nil
+}
+
 func validateRequestIdentifiers(routePath string, query url.Values, body any) error {
 	if err := validateRoutePublicIDs(routePath); err != nil {
 		return err
@@ -202,6 +212,9 @@ func validateProjectRoutePart(parts []string, position int, part string) (bool, 
 		return false, nil
 	}
 	switch part {
+	case "assistant":
+		// The IDs below it are opaque and may equal a resource name.
+		return true, nil
 	case "rank-check-runs":
 		return true, validateRoutePart(parts, position+1, "runID", PublicIDPrefixRun)
 	case "local-monitors":
@@ -461,6 +474,11 @@ var responsePublicIDFieldPrefixes = map[reflect.Type]map[string]PublicIDPrefix{
 	reflect.TypeOf(TrafficSyncSummary{}):               {"project_id": PublicIDPrefixProject},
 	reflect.TypeOf(CloudImportFinalizeResponse{}):      {"job_id": PublicIDPrefixJob},
 	reflect.TypeOf(CloudImportSessionCreateResponse{}): {"session_id": PublicIDPrefixJob},
+	reflect.TypeOf(ProjectDataSources{}):               {"project_id": PublicIDPrefixProject},
+	reflect.TypeOf(ProjectRefresh{}):                   {"project_id": PublicIDPrefixProject},
+	reflect.TypeOf(ProjectSummary{}):                   {"id": PublicIDPrefixProject},
+	reflect.TypeOf(RankMove{}):                         {"keyword_id": PublicIDPrefixKeyword},
+	reflect.TypeOf(RankMovers{}):                       {"project_id": PublicIDPrefixProject},
 }
 
 func validateResponsePublicIDs(response any) error {

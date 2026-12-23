@@ -25,20 +25,43 @@ const (
 )
 
 // Version is the SDK version reported in the User-Agent header.
-const Version = "0.21.0"
+const Version = "0.22.0"
 
 const userAgent = "bisibility-sdk-go/" + Version
 
 // defaultHTTPTimeout bounds requests made with the default HTTP client.
 const defaultHTTPTimeout = 30 * time.Second
 
+// weakSpotsTimeout replaces defaultHTTPTimeout for a weak spots check. A paid check of 100
+// keywords can run for minutes, and giving up earlier loses a result that was paid for.
+const weakSpotsTimeout = 5 * time.Minute
+
 // Client calls the Bisibility REST API.
 type Client struct {
-	apiKey     string
-	baseURL    *url.URL
-	headers    http.Header
-	httpClient *http.Client
-	maxRetries int
+	// Behind a pointer, so that printing a Client shows an address instead of a secret.
+	credentials *clientCredentials
+	baseURL     *url.URL
+	headers     http.Header
+	httpClient  *http.Client
+	// customHTTPClient means that the caller chose the client, and its timeout, with WithHTTPClient.
+	customHTTPClient bool
+	maxRetries       int
+}
+
+type clientCredentials struct {
+	accessToken string
+	apiKey      string
+}
+
+// checkCredential finds a value that no HTTP header can carry. Every request would fail with a
+// network error instead.
+func checkCredential(name, value string) error {
+	for _, char := range value {
+		if char < ' ' || char > '~' {
+			return &ConfigurationError{Message: name + " must contain only visible ASCII characters."}
+		}
+	}
+	return nil
 }
 
 // WithMaxRetries sets retries after the initial attempt. The default is 2.
@@ -58,6 +81,7 @@ type Option func(*Client) error
 // WithAPIKey configures the bearer API key used for protected API methods.
 func WithAPIKey(apiKey string) Option {
 	return func(c *Client) error {
+		apiKey = strings.TrimSpace(apiKey)
 		validPrefix := false
 		for _, prefix := range []string{"bsb_key_live_", "bsb_key_test_", "bsb_pat_live_", "mig_"} {
 			if strings.HasPrefix(apiKey, prefix) {
@@ -68,8 +92,17 @@ func WithAPIKey(apiKey string) Option {
 		if apiKey != "" && !validPrefix {
 			return &ConfigurationError{Message: "apiKey must use a current bsb_key_live_, bsb_key_test_, bsb_pat_live_, or mig_ prefix."}
 		}
-		c.apiKey = apiKey
-		return nil
+		c.credentials.apiKey = apiKey
+		return checkCredential("apiKey", apiKey)
+	}
+}
+
+// WithAccessToken configures an opaque OAuth access token used as the bearer credential for
+// protected API methods. It cannot be combined with WithAPIKey.
+func WithAccessToken(accessToken string) Option {
+	return func(c *Client) error {
+		c.credentials.accessToken = strings.TrimSpace(accessToken)
+		return checkCredential("accessToken", c.credentials.accessToken)
 	}
 }
 
@@ -94,6 +127,7 @@ func WithHTTPClient(httpClient *http.Client) Option {
 			return &ConfigurationError{Message: "httpClient cannot be nil."}
 		}
 		c.httpClient = httpClient
+		c.customHTTPClient = true
 		return nil
 	}
 }
@@ -132,10 +166,11 @@ func NewClient(options ...Option) (*Client, error) {
 	}
 
 	client := &Client{
-		baseURL:    baseURL,
-		headers:    make(http.Header),
-		httpClient: &http.Client{Timeout: defaultHTTPTimeout},
-		maxRetries: 2,
+		credentials: &clientCredentials{},
+		baseURL:     baseURL,
+		headers:     make(http.Header),
+		httpClient:  &http.Client{Timeout: defaultHTTPTimeout},
+		maxRetries:  2,
 	}
 	for _, option := range options {
 		if option == nil {
@@ -145,8 +180,21 @@ func NewClient(options ...Option) (*Client, error) {
 			return nil, err
 		}
 	}
+	if client.credentials.apiKey != "" && client.credentials.accessToken != "" {
+		return nil, &ConfigurationError{Message: "apiKey and accessToken are mutually exclusive. Pass only one credential."}
+	}
 
 	return client, nil
+}
+
+func (c *Client) bearerToken() string {
+	if c.credentials == nil {
+		return ""
+	}
+	if c.credentials.accessToken != "" {
+		return c.credentials.accessToken
+	}
+	return c.credentials.apiKey
 }
 
 // BaseURL returns the configured API v1 root URL.
@@ -189,7 +237,9 @@ type requestConfig struct {
 	// automatic re-attempt. Callers who can tolerate repetition opt back in
 	// with WithIdempotencyKey, exactly as they do on write methods.
 	nonIdempotent bool
-	query         url.Values
+	// defaultTimeout replaces the 30 second timeout of the default HTTP client.
+	defaultTimeout time.Duration
+	query          url.Values
 }
 
 func newRequestConfig(options ...RequestOption) requestConfig {
@@ -729,8 +779,8 @@ func (c *Client) validateRequestConfiguration(ctx context.Context, path string, 
 	if err := validateProjectHeader(config.headers); err != nil {
 		return err
 	}
-	if config.auth && c.apiKey == "" {
-		return &ConfigurationError{Message: "apiKey is required for this Bisibility API method."}
+	if config.auth && c.bearerToken() == "" {
+		return &ConfigurationError{Message: "apiKey or accessToken is required for this Bisibility API method."}
 	}
 	return nil
 }
@@ -743,6 +793,11 @@ func (c *Client) executeRequestAttempt(ctx context.Context, method, path string,
 
 	retryable := !config.singleAttempt && isIdempotentRequest(req, config)
 	httpClient := c.httpClient
+	if config.defaultTimeout > 0 && !c.customHTTPClient {
+		patient := *httpClient
+		patient.Timeout = config.defaultTimeout
+		httpClient = &patient
+	}
 	if config.singleAttempt {
 		// Disable replay by the standard transport and by redirect handling.
 		req.GetBody = nil
@@ -913,7 +968,7 @@ func (c *Client) applyHeaders(req *http.Request, config requestConfig, hasBody b
 		// the client API key. Any inherited Authorization header is replaced.
 		req.Header.Set("Authorization", "Bearer "+config.migrationToken)
 	case config.auth:
-		req.Header.Set("Authorization", "Bearer "+c.apiKey)
+		req.Header.Set("Authorization", "Bearer "+c.bearerToken())
 	default:
 		// Anonymous public endpoints must never send credentials, even when
 		// the caller set an Authorization header via WithDefaultHeader or

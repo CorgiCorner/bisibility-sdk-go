@@ -147,7 +147,8 @@ func (e *NetworkError) bisibilityError() {
 	// This marker seals BisibilityError to SDK-defined error types.
 }
 
-// TimeoutError reports that a queued rank-check run did not finish before the deadline.
+// TimeoutError reports that a queued rank-check run did not finish before the deadline, or that
+// an event stream stayed silent for too long.
 type TimeoutError struct {
 	Message string
 }

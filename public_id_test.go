@@ -393,6 +393,11 @@ func TestPublicIDResponseSchemas(t *testing.T) {
 		reflect.TypeOf(TrafficSyncSummary{}):               {"project_id": PublicIDPrefixProject},
 		reflect.TypeOf(CloudImportFinalizeResponse{}):      {"job_id": PublicIDPrefixJob},
 		reflect.TypeOf(CloudImportSessionCreateResponse{}): {"session_id": PublicIDPrefixJob},
+		reflect.TypeOf(ProjectDataSources{}):               {"project_id": PublicIDPrefixProject},
+		reflect.TypeOf(ProjectRefresh{}):                   {"project_id": PublicIDPrefixProject},
+		reflect.TypeOf(ProjectSummary{}):                   {"id": PublicIDPrefixProject},
+		reflect.TypeOf(RankMove{}):                         {"keyword_id": PublicIDPrefixKeyword},
+		reflect.TypeOf(RankMovers{}):                       {"project_id": PublicIDPrefixProject},
 	}
 	if !reflect.DeepEqual(responsePublicIDFieldPrefixes, contracts) {
 		t.Fatalf("response public ID contract = %#v, want %#v", responsePublicIDFieldPrefixes, contracts)

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.22.0 - 2026-12-23
+
+- Add `FindKeywordWeakSpots` to find keywords with a weak site in Google's top 10, with a free `EstimateOnly` dry run, and the optional `SERPStrength` field on keyword research rows. It waits up to 5 minutes unless you set another timeout.
+- Add finalized AI Search clicks and impressions from Search Console through `GetAISearchPerformance`.
+- Add `GetMeasurementPolicy` and `ConfigureMeasurementPolicy`. Saving requires the current policy epoch.
+- Add stored metrics, unread alerts and data freshness of every project through `ListProjectSummaries`, with `IterateProjectSummaries` to read all pages.
+- Add the freshness of each project data source through `GetProjectDataSources`, and `RefreshProjectData`, which updates only free sources.
+- Add the biggest ranking gains and drops over 7, 28 or 90 days through `ListRankMovers`.
+- Add the SEO assistant: configuration, funding, conversations, questions, tool decisions, and answers as a stream that reconnects by itself through `StreamAssistantRunEvents`. It needs an app access token with the `api:assistant` scope.
+- Accept an OAuth access token through `WithAccessToken`.
+- Ignore white space around a credential, and refuse one that cannot be sent as a header when the client is created.
+
 ## 0.21.0 - 2026-12-08
 
 - Add unified project schedules, reviewed schedule changes, and keyword schedule assignment. Deprecate legacy keyword cadence and Prompt Tracker schedule methods.
