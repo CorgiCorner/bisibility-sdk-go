@@ -127,9 +127,11 @@ type KeywordMetrics struct {
 // KeywordResearchRow is one researched keyword and its nullable provider metrics.
 type KeywordResearchRow struct {
 	KeywordMetrics
-	AlreadyTracked bool                  `json:"already_tracked"`
-	Keyword        string                `json:"keyword"`
-	Source         KeywordResearchSource `json:"source"`
+	AlreadyTracked bool   `json:"already_tracked"`
+	Keyword        string `json:"keyword"`
+	// SERPStrength is the stored weak spots check, or nil when the keyword was not checked.
+	SERPStrength *KeywordSERPStrength  `json:"serp_strength,omitempty"`
+	Source       KeywordResearchSource `json:"source"`
 }
 
 // KeywordResearchSourceSummary describes one source used by a research lookup.

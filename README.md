@@ -105,6 +105,9 @@ sends it as `X-Bisibility-Project` on project-implicit routes. PAT methods
 include `GetMe`, `CreateProject`, token self-management, project API-key minting,
 and webhook CRUD.
 
+OAuth clients pass their opaque bearer token with `bisibility.WithAccessToken(token)` instead. The
+SDK does not check its format. `WithAPIKey` and `WithAccessToken` cannot be combined.
+
 ### Public identifiers
 
 All typed resource IDs accepted by client methods are strict typed public IDs:
@@ -266,6 +269,38 @@ metrics, err := client.GetKeywordMetrics(ctx, projectID, bisibility.GetKeywordMe
 	Keywords: []string{"rank tracker", "seo api"},
 })
 ```
+
+### Keyword weak spots
+
+`FindKeywordWeakSpots` reads Google's top 10 for one to 100 keywords and the DataForSEO domain rank
+of every site in it. Another site ranked below 100 is weak: a small site already ranks there, so the
+keyword is easier to win. It needs an API key with write scope and a DataForSEO connection. Set
+`EstimateOnly` for a free estimate. Stored checks are reused for 7 days at no cost, and a
+`MaxCostCents` pointer to zero returns stored results only.
+
+```go
+spots, err := client.FindKeywordWeakSpots(ctx, projectID, bisibility.FindKeywordWeakSpotsInput{
+	Keywords: []string{"rank tracker", "seo api"},
+})
+```
+
+A nil `WeakSpots` means the keyword was not checked, and a nil `DomainRank` means the rank is
+unknown. Neither means that there are no weak spots.
+
+### Rank movers and project data
+
+`ListRankMovers` returns the biggest gains and drops over 7, 28 or 90 days from stored checks. A nil
+`Change` means that the site entered or left the results.
+
+```go
+movers, err := client.ListRankMovers(ctx, projectID, &bisibility.ListRankMoversOptions{PeriodDays: 28})
+```
+
+`GetProjectDataSources` reports when each stored source last updated and what blocks it.
+`RefreshProjectData` queues an update of the free sources, Search Console and analytics, and never
+runs a charged request. `ListProjectSummaries` returns stored metrics, unread alerts and data
+freshness of every project. It needs a personal access token or an app access token: a project API
+key gets a 404.
 
 ### Saved keywords
 
@@ -525,6 +560,47 @@ explicitly with the same body and key. If the server returns
 and attempt IDs and use a fresh key for that changed body. Check
 `ModelPlaygroundAdmission.Kind` for the admission outcome.
 
+## SEO assistant
+
+Every assistant method needs an app access token with the `api:assistant` scope, set with
+`WithAccessToken`. API keys and personal access tokens are refused. A question returns its run at
+once, and `StreamAssistantRunEvents` follows the answer:
+
+```go
+turn, err := client.CreateAssistantTurn(ctx, projectID, bisibility.CreateAssistantTurnInput{
+	RequestID: requestID, // a new UUID for each question
+	Text:      bisibility.StringValue("Which keywords dropped this week?"),
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+stream := client.StreamAssistantRunEvents(ctx, projectID, turn.Data.Run.ID, 0)
+defer stream.Close()
+for stream.Next() {
+	event := stream.Event()
+	switch event.Type {
+	case bisibility.AssistantRunEventTextDelta:
+		fmt.Print(*event.Delta)
+	case bisibility.AssistantRunEventFinished:
+		fmt.Println(event.Run.Status)
+	}
+}
+if err := stream.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+
+The stream returns every event once and in order and reconnects by itself. The HTTP client timeout
+and `WithMaxRetries` do not apply to it: a connection is replaced after 30 seconds of silence, and
+the stream fails after 5 reconnects in a row that receive nothing. Cancel the context or call
+`Close` to leave early.
+
+A run that ends with status `awaiting_approval` waits for `DecideAssistantToolCall`. Copy `ArgsHash`
+and `MaxCostCents` from the proposed call, then read the same run again after `stream.LastSeq()`.
+Questions and decisions are never repeated automatically. After a lost response, repeating the call
+with the same `RequestID` is safe and creates no second run or charge.
+
 ## Methods
 
 - Discovery: `GetHealth`, `GetLiveness`, `GetReadiness`, `GetOpenAPI`, `GetCapabilities`,
@@ -535,7 +611,15 @@ and attempt IDs and use a fresh key for that changed body. Check
 - API keys: `ListAPIKeys`, `CreateAPIKey`, `RevokeAPIKey`
 - Keywords: `ListKeywords`, `KeywordsList`, `CreateKeywords`, `KeywordsCreate`,
   `AddKeywords`, `GetKeyword`, `UpdateKeyword`, `SetKeywordTargetURL`,
-  `DeleteKeyword`, `BulkUpdateKeywords`, `SetKeywordSchedule`, `ResearchKeywords`, `GetKeywordMetrics`
+  `DeleteKeyword`, `BulkUpdateKeywords`, `SetKeywordSchedule`, `ResearchKeywords`, `GetKeywordMetrics`,
+  `FindKeywordWeakSpots`, `ListRankMovers`
+- Project data: `ListProjectSummaries`, `IterateProjectSummaries`, `GetProjectDataSources`,
+  `RefreshProjectData`
+- Assistant: `GetAssistantConfig`, `SetAssistantFunding`, `ListAssistantConversations`,
+  `GetAssistantConversation`, `CreateAssistantTurn`, `StreamAssistantRunEvents`,
+  `StopAssistantRun`, `DecideAssistantToolCall`
+- AI Search: `GetAISearchPerformance`
+- Measurement policy: `GetMeasurementPolicy`, `ConfigureMeasurementPolicy`
 - Schedules and Model Playground methods are listed above.
 - Rank checks: `ListRankChecks`, `RankHistory`, `ExportRankHistory`,
   `IterateRankHistory`, `RunRankCheck`, `RunRankCheckAndWait`, `RunCheck`,
@@ -592,9 +676,9 @@ if err := pager.Err(); err != nil {
 }
 ```
 
-Pagers cover keywords, rank checks, signals, API keys including project API keys, webhooks, alert
-rules, triggered alerts, team members, team invites, providers, saved views, competitors, and
-migration tokens.
+Pagers cover project summaries, keywords, rank checks, signals, API keys including project API
+keys, webhooks, alert rules, triggered alerts, team members, team invites, providers, saved views,
+competitors, and migration tokens.
 
 `ListKeywords` filters include `Intent` and `Topic` (case-insensitive exact
 matches, sent as `filter[intent]` and `filter[topic]`). Provider methods
@@ -852,6 +936,11 @@ previous period for inclusive Pacific dates. `DeleteMe` requires the account ema
 and server-enforced deletion authorization. `ListDevicePushTokens`,
 `RegisterDevicePushToken`, and `DeleteDevicePushToken` manage `dpt_` device registrations;
 responses contain only a token suffix. All operations retain shared request options.
+
+`GetAISearchPerformance` returns finalized AI Search clicks and impressions grouped by date, page,
+country or device. They are already part of the totals for the same search type.
+`GetMeasurementPolicy` and `ConfigureMeasurementPolicy` read and save how long stored measurements
+stay fresh. Send back the `PolicyEpoch` you read; a newer stored policy is not overwritten.
 
 `CreateAgentReport` accepts external report kinds. `prompt_research` and
 `challenge_report` are reserved producer kinds.
